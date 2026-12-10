@@ -7,7 +7,7 @@
  * setup and applies the seed content idempotently.
  *
  * If local content looks stale (seed.json changed since the database was
- * created), reset with: rm -rf .wrangler/state
+ * created), reset with: rm -rf .cloudflare/state
  */
 export default async function globalSetup(): Promise<void> {
   const response = await fetch(

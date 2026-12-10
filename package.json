@@ -3,16 +3,16 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": "^22.23.4 || ^24.22.0 || ^26.12.0"
   },
   "overrides": {
-    "vite": "^7.3.5"
+    "vite": "^8.4.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "clean": "rm -rf ./dist && rm -rf ./.astro",
-    "build": "astro check && astro build",
-    "preview": "wrangler dev -c dist/server/wrangler.json",
+    "dev": "cf dev",
+    "clean": "rm -rf ./dist ./.astro ./.cloudflare/output",
+    "build": "bun run cf-typegen && astro check && cf build",
+    "preview": "astro preview",
     "astro": "astro",
     "check": "ultracite check",
     "fix": "ultracite fix",
@@ -21,12 +21,12 @@
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
     "prepare": "husky",
-    "deploy": "astro build && wrangler deploy -c dist/server/wrangler.json",
-    "cf-typegen": "wrangler types"
+    "deploy": "bun run build && cf deploy --prebuilt",
+    "cf-typegen": "cf workers types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^13.7.0",
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/cloudflare": "15.0.0-beta.6",
+    "@astrojs/react": "^6.0.6",
     "@astrojs/sitemap": "^3.7.3",
     "@emdash-cms/cloudflare": "0.17.2",
     "@fontsource-variable/dancing-script": "^5.2.8",
@@ -36,7 +36,7 @@
     "@tailwindcss/vite": "^4.2.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "astro": "^6.4.6",
+    "astro": "^7.4.14",
     "astro-icon": "^1.1.5",
     "astro-seo": "^1.1.0",
     "emdash": "0.17.2",
@@ -47,10 +47,12 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@biomejs/biome": "2.3.11",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@iconify-json/mdi": "^1.2.3",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/typography": "^0.5.19",
     "@types/mdast": "^4.0.4",
+    "cf": "^1.0.0",
     "happy-dom": "^20.10.2",
     "husky": "^9.1.7",
     "remark-frontmatter": "^5.0.0",
@@ -58,10 +60,9 @@
     "typescript": "^5.9.3",
     "ultracite": "7.0.12",
     "unified": "^11.0.5",
-    "vite": "^7.3.5",
+    "vite": "^8.4.0",
     "vite-plugin-svgr": "^4.5.0",
     "vitest": "^4.1.8",
-    "wrangler": "^4.99.0",
     "yaml": "^2.9.0"
   },
   "trustedDependencies": [
@@ -71,5 +72,8 @@
     "protobufjs",
     "sharp",
     "workerd"
-  ]
+  ],
+  "patchedDependencies": {
+    "emdash@0.17.2": "patches/emdash@0.17.2.patch"
+  }
 }

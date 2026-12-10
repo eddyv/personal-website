@@ -18,6 +18,7 @@ interface Props {
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleDateString("en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -27,6 +28,7 @@ function formatDate(dateString: string): string {
 function formatDateShort(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleDateString("en-US", {
+    timeZone: "UTC",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -34,7 +36,7 @@ function formatDateShort(dateString: string): string {
 }
 
 function getYear(dateString: string): number {
-  return new Date(dateString).getFullYear();
+  return new Date(dateString).getUTCFullYear();
 }
 
 function mergeHydratedContent(

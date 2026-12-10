@@ -15,8 +15,11 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "bun run dev",
+    // Keep the server in the foreground so Playwright owns its lifecycle.
+    command: "bun run dev --ignore-lock",
     url: "http://localhost:4321",
+    // Let cf forward the interrupt to Astro's child process.
+    gracefulShutdown: { signal: "SIGINT", timeout: 5000 },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {

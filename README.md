@@ -26,14 +26,15 @@ Interactive personal website built with Astro and hosted on Cloudflare Workers. 
 
 ## 🧞 Commands
 
-All commands are run from the root of the project:
+Run these commands from the project root with Bun and a supported Node.js version
+(CI uses Node 24.22.x). The Cloudflare CLI runs under Node.js.
 
 | Command              | Action                                      |
 | :------------------- | :------------------------------------------ |
 | `bun install`        | Installs dependencies                       |
 | `bun run dev`        | Starts local dev server at `localhost:4321` |
 | `bun run build`      | Build your production site                  |
-| `bun run preview`    | Preview your build locally with Wrangler (run `bun run build` first) |
+| `bun run preview`    | Preview the built Worker locally (run `bun run build` first) |
 | `bun run deploy`     | Build and deploy to Cloudflare Workers      |
 | `bun run test`       | Run unit (Vitest) and e2e (Playwright) suites |
 | `bun run fix`        | Format and auto-fix with Ultracite          |
@@ -43,10 +44,10 @@ All commands are run from the root of the project:
 
 Blog posts live in [EmDash CMS](https://docs.emdashcms.com) (Cloudflare
 D1-backed, Portable Text). In local dev, miniflare simulates D1/R2 under
-`.wrangler/state/`. Start the dev server and visit
+`.cloudflare/state/`. Start the dev server and visit
 `/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` once to seed the
 content from `.emdash/seed.json` and open the admin panel. To reset the local
-database: `rm -rf .wrangler/state`.
+database: `rm -rf .cloudflare/state`.
 
 ### AI model configuration
 
@@ -63,9 +64,8 @@ GOOGLE_AI_MODEL_ID=gemini-3.5-flash-lite
 ```
 
 An existing production Worker override may take precedence over the code
-default. If needed, update it with `bunx wrangler secret put GOOGLE_AI_MODEL_ID`
-for the intended Worker environment. This configuration refresh does not
-change production settings.
+default. If needed, update it with
+`bun run cf workers secrets update GOOGLE_AI_MODEL_ID --worker personal-website`.
 
 For rollback, explicitly override with a supported model such as stable
 `gemini-3.1-flash-lite`, after checking its lifecycle; reverting the code alone
@@ -77,17 +77,17 @@ output for 3.5 Flash-Lite versus $0.25 input / $1.50 output for 3.1 Flash-Lite
 
 ### Deploying
 
-The site deploys as a Cloudflare Worker (`wrangler deploy` against the
-build-generated `dist/server/wrangler.json`). One-time setup for a new
-Worker environment:
+The Cloudflare CLI builds the Worker into `.cloudflare/output/v1/` and
+`bun run deploy` deploys that build. Sign in with `bun run cf auth login`
+and use `bun run deploy --dry-run` to validate the build locally.
 
-```sh
-bunx wrangler secret put GOOGLE_API_KEY   # required by /api/llm/gemini
-bun run deploy
-```
+The Gemini endpoint requires the `GOOGLE_API_KEY` Worker secret. For a first
+deployment, supply it with `bun run deploy --secrets-file /path/to/secrets.env`.
+For an existing Worker, rotate it with
+`bun run cf workers secrets update GOOGLE_API_KEY --worker personal-website`.
 
-The `SESSION` KV namespace is auto-provisioned by the Cloudflare adapter on
-first deploy. Custom-domain routing is managed in the Cloudflare dashboard.
+The Cloudflare adapter adds the `SESSION` KV binding. Custom-domain routing
+is managed in the Cloudflare dashboard.
 
 ## 🛠️ Technologies
 

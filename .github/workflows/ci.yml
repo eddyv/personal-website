@@ -14,15 +14,16 @@ env:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Playwright 1.60 supports Ubuntu 24.04 for Chromium.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      # The astro CLI runs under node; Astro requires a recent runtime.
+      # Run Astro and the Cloudflare CLI on a supported Node release.
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: "24.22.x"
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -41,7 +42,10 @@ jobs:
         run: bun run build
 
       - name: Verify sitemap output
-        run: test -f dist/client/sitemap-index.xml
+        run: test -f .cloudflare/output/v1/workers/default/assets/sitemap-index.xml
+
+      - name: Validate deployable Worker
+        run: bun run cf deploy --prebuilt --dry-run
 
       - uses: actions/cache@v4
         with:

@@ -13,6 +13,7 @@
       "!dist",
       "!node_modules",
       "!.wrangler",
+      "!.cloudflare",
       "!.emdash",
       "!.agents",
       "!skills-lock.json"

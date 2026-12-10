@@ -4,7 +4,7 @@ This document provides guidance for AI coding agents working in this repository.
 
 ## Project Overview
 
-A personal website built with Astro 6.x (SSR mode), React 19.x, TypeScript, and Tailwind CSS 4.x. Deployed to Cloudflare Workers using Bun as the package manager and git with GitHub for version control.
+A personal website built with Astro 7.x (SSR mode), React 19.x, TypeScript, and Tailwind CSS 4.x. Deployed to Cloudflare Workers using the Cloudflare CLI (`cf`). Bun is the package manager, and `cf` runs on a supported Node.js version.
 
 Note: the dev server runs SSR in Cloudflare's workerd runtime (via
 `@cloudflare/vite-plugin`). If dev 500s with "module is not defined" or
@@ -18,7 +18,7 @@ Blog content lives in EmDash (database-backed, Portable Text) - NOT in
 markdown files. Key facts:
 
 - Local dev uses Cloudflare D1/R2 simulated by miniflare; state persists in
-  `.wrangler/state/` (gitignored, disposable). `rm -rf .wrangler/state` for a
+  `.cloudflare/state/` (gitignored, disposable). `rm -rf .cloudflare/state` for a
   fresh database - the committed `.emdash/seed.json` re-applies on the next
   dev-server first request (collections + settings; content applies via the
   setup flow).
@@ -43,16 +43,16 @@ markdown files. Key facts:
 | Command | Description |
 |---------|-------------|
 | `bun run dev` | Start local dev server |
-| `bun run build` | Type check and build (`astro check && astro build`) |
-| `bun run preview` | Serve the built worker locally (`wrangler dev -c dist/server/wrangler.json`; build first) |
-| `bun run deploy` | Build and deploy to Cloudflare Workers |
+| `bun run build` | Generate Worker types, type check with `astro check`, and build with `cf build` |
+| `bun run preview` | Serve the built Worker locally with `astro preview` (build first) |
+| `bun run deploy` | Build and deploy to Cloudflare Workers with `cf deploy --prebuilt` |
 | `bun run check` | Lint check via Ultracite/Biome |
 | `bun run fix` | Auto-fix lint/format issues |
 | `bun run test` | Run unit and e2e suites |
 | `bun run test:unit` | Run Vitest unit tests |
 | `bun run test:unit:watch` | Run Vitest in watch mode |
 | `bun run test:e2e` | Run Playwright e2e tests (spawns its own dev server) |
-| `bun run clean` | Remove `./dist` and `./.astro` directories |
+| `bun run clean` | Remove build output and Astro’s cache |
 | `bun run cf-typegen` | Generate Cloudflare Worker types |
 
 ### Testing
@@ -65,7 +65,7 @@ markdown files. Key facts:
   toolbar, which otherwise intercepts dock clicks) and a raised rate-limit
   window (every dev request shares the "unknown" client IP). A globalSetup
   step hits the EmDash dev-bypass endpoint so seed content is applied before
-  the suite runs. If post content looks stale, `rm -rf .wrangler/state`.
+  the suite runs. If post content looks stale, `rm -rf .cloudflare/state`.
 - `test/fixtures/expected-posts.ts` is the blog content contract (slugs,
   titles, ordering, headings, image prefixes). It must keep passing unchanged
   through framework upgrades and content-system migrations.
