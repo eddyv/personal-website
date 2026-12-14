@@ -27,7 +27,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/react": "^5.0.7",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.7",
     "@emdash-cms/cloudflare": "0.17.2",
     "@fontsource-variable/dancing-script": "^5.2.8",
     "@fontsource/ibm-plex-mono": "^5.2.7",
